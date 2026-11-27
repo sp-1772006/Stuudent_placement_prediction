@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Placement Prediction System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-content">
+      <a href="#top" class="brand">
+        <span class="brand-icon" aria-hidden="true">SP</span>
+        <span class="brand-text">PlacePredict</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#prediction-section">Predictor</a>
+        <a href="#features-section">Model Features</a>
+        <a href="http://127.0.0.1:8000/docs" target="_blank" rel="noopener noreferrer">
+          Swagger API
+        </a>
+      </nav>
+
+      <button
+        type="button"
+        id="api-status-badge"
+        class="status-pill status-checking"
+        title="Click to re-check backend connection"
+      >
+        <span class="status-dot"></span>
+        <span id="api-status-text">Checking API...</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="top" class="container main-layout">
+    <section class="hero">
+      <span class="hero-tag">Scikit-learn Random Forest Pipeline</span>
+      <h1>Student Placement Prediction System</h1>
+      <p class="subtitle">
+        Predict your placement probability using Machine Learning.
+      </p>
+    </section>
+
+    <section id="prediction-section" class="workspace-grid">
+      <!-- Input Form Card -->
+      <div class="card form-card">
+        <div class="card-header">
+          <h2>Student Profile</h2>
+          <p>Enter your academic, skill, and project details below.</p>
+        </div>
+
+        <form id="placement-form" novalidate>
+          <div class="form-grid">
+            <div class="field-group">
+              <label for="IQ">IQ Score</label>
+              <input
+                type="number"
+                id="IQ"
+                name="IQ"
+                min="40"
+                max="200"
+                step="1"
+                placeholder="e.g., 110"
+              />
+              <small class="hint">Range: 40 – 200</small>
+            </div>
+
+            <div class="field-group">
+              <label for="Prev_Sem_Result">Previous Semester Result</label>
+              <input
+                type="number"
+                id="Prev_Sem_Result"
+                name="Prev_Sem_Result"
+                min="0"
+                max="10"
+                step="0.01"
+                placeholder="e.g., 8.20"
+              />
+              <small class="hint">Scale: 0.0 – 10.0</small>
+            </div>
+
+            <div class="field-group">
+              <label for="CGPA">CGPA</label>
+              <input
+                type="number"
+                id="CGPA"
+                name="CGPA"
+                min="0"
+                max="11"
+                step="0.01"
+                placeholder="e.g., 8.50"
+              />
+              <small class="hint">Scale: 0.0 – 10.0 (up to 11.0)</small>
+            </div>
+
+            <div class="field-group">
+              <label for="Academic_Performance">Academic Performance</label>
+              <input
+                type="number"
+                id="Academic_Performance"
+                name="Academic_Performance"
+                min="0"
+                max="10"
+                step="0.1"
+                placeholder="e.g., 8"
+              />
+              <small class="hint">Rating: 0 – 10</small>
+            </div>
+
+            <div class="field-group">
+              <label for="Internship_Experience">Internship Experience</label>
+              <select id="Internship_Experience" name="Internship_Experience">
+                <option value="">Select experience...</option>
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+              </select>
+              <small class="hint">Prior internship completed</small>
+            </div>
+
+            <div class="field-group">
+              <label for="Extra_Curricular_Score">Extra-Curricular Score</label>
+              <input
+                type="number"
+                id="Extra_Curricular_Score"
+                name="Extra_Curricular_Score"
+                min="0"
+                max="10"
+                step="0.1"
+                placeholder="e.g., 7"
+              />
+              <small class="hint">Rating: 0 – 10</small>
+            </div>
+
+            <div class="field-group">
+              <label for="Communication_Skills">Communication Skills</label>
+              <input
+                type="number"
+                id="Communication_Skills"
+                name="Communication_Skills"
+                min="0"
+                max="10"
+                step="0.1"
+                placeholder="e.g., 8"
+              />
+              <small class="hint">Rating: 0 – 10</small>
+            </div>
+
+            <div class="field-group">
+              <label for="Projects_Completed">Projects Completed</label>
+              <input
+                type="number"
+                id="Projects_Completed"
+                name="Projects_Completed"
+                min="0"
+                max="50"
+                step="1"
+                placeholder="e.g., 4"
+              />
+              <small class="hint">Whole number: 0 – 50</small>
+            </div>
+          </div>
+
+          <div class="imputer-toggle">
+            <label class="checkbox-label" for="allow-missing">
+              <input type="checkbox" id="allow-missing" />
+              <span>
+                Allow blank fields (send <code>null</code> so the saved model's
+                <code>SimpleImputer</code> fills missing values automatically)
+              </span>
+            </label>
+          </div>
+
+          <div class="button-row">
+            <button type="submit" id="predict-btn" class="btn btn-primary">
+              Predict Placement
+            </button>
+            <button type="reset" id="reset-btn" class="btn btn-secondary">
+              Reset
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Output & Status Column -->
+      <aside class="output-column">
+        <!-- Loading Indicator -->
+        <div id="loading-card" class="card state-card hidden" aria-live="polite">
+          <div class="spinner" aria-hidden="true"></div>
+          <h3>Analyzing Student Profile...</h3>
+          <p>Sending data to the FastAPI model pipeline.</p>
+        </div>
+
+        <!-- Error Message Section -->
+        <div
+          id="error-card"
+          class="card state-card error-card hidden"
+          role="alert"
+          aria-live="assertive"
+        >
+          <div class="state-badge error-badge">Request Error</div>
+          <h3 id="error-title">Unable to Generate Prediction</h3>
+          <p id="error-message"></p>
+        </div>
+
+        <!-- Prediction Result Section -->
+        <div
+          id="result-card"
+          class="card state-card result-card hidden"
+          aria-live="polite"
+        >
+          <div id="result-badge" class="state-badge">Prediction</div>
+          <h3 id="result-heading"></h3>
+          <p id="result-message" class="result-message"></p>
+
+          <div id="probability-block" class="probability-block hidden">
+            <div class="probability-header">
+              <span>Model Placement Probability</span>
+              <strong id="probability-value">0%</strong>
+            </div>
+            <div class="progress-track">
+              <div id="probability-bar" class="progress-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Placeholder Card Before First Prediction -->
+        <div id="empty-card" class="card state-card empty-card">
+          <div class="empty-icon" aria-hidden="true">ML</div>
+          <h3>Ready for Prediction</h3>
+          <p>
+            Fill out the student profile form and click
+            <strong>Predict Placement</strong> to run your data through the saved
+            Scikit-learn pipeline.
+          </p>
+        </div>
+      </aside>
+    </section>
+
+    <section id="features-section" class="card info-card">
+      <div class="card-header">
+        <h2>Pipeline Architecture &amp; Expected Features</h2>
+        <p>
+          Raw inputs are passed directly to <code>placement_model.pkl</code> without
+          manual preprocessing in the backend.
+        </p>
+      </div>
+      <div class="feature-pills">
+        <div class="feature-item">
+          <strong>Numerical Pipeline</strong>
+          <span>SimpleImputer (median) on IQ, Prev_Sem_Result, CGPA, Academic_Performance, Extra_Curricular_Score, Communication_Skills, Projects_Completed</span>
+        </div>
+        <div class="feature-item">
+          <strong>Categorical Pipeline</strong>
+          <span>SimpleImputer (most_frequent) + OrdinalEncoder on Internship_Experience (Yes / No)</span>
+        </div>
+        <div class="feature-item">
+          <strong>Classifier</strong>
+          <span>RandomForestClassifier (predicts Yes / No placement outcome)</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>Student Placement Prediction System &bull; FastAPI + Scikit-learn Pipeline</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
